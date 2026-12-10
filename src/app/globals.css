@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0d9488 100%);
+}
+
+.hero-banner-dass {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0d9488 100%);
+}
+
+.hero-banner-mbti {
+  background: linear-gradient(135deg, #0f172a 0%, #4c1d95 50%, #0284c7 100%);
+}
+
