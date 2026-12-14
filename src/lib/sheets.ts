@@ -83,6 +83,14 @@ export async function readWorksheetRows(worksheetName: string): Promise<DataRow[
     }
     return rows;
   } catch (err) {
+    // Worksheet tab belum ada di spreadsheet -> anggap kosong (bukan error)
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("Unable to parse range")) {
+      console.warn(
+        `GSheets: worksheet "${worksheetName}" belum ada di spreadsheet — dianggap kosong.`
+      );
+      return [];
+    }
     console.error(`GSheets read error (${worksheetName}):`, err);
     return null;
   }
