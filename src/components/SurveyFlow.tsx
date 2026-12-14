@@ -1,6 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  FolderOpen,
+  ArrowLeft,
+  ArrowRight,
+  Brain,
+  HeartPulse,
+  Puzzle,
+  BarChart3,
+  Clock,
+  CheckSquare,
+  KeyRound,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import type { Biodata, QuestionnaireType, SurveyConfig } from "@/lib/types";
 import {
   BIDANG_OPTIONS,
@@ -17,7 +31,10 @@ import {
 interface Props {
   config: SurveyConfig;
   isAdmin: boolean;
+  surveyAuthorized: boolean;
+  onSurveyAuthorized: () => void;
   onGoToDashboard: (dashType: "psikososial" | "dass42") => void;
+  onBackToHome?: () => void;
 }
 
 const INITIAL_BIODATA: Biodata = {
@@ -45,8 +62,19 @@ interface SubmissionResult {
   counts?: Record<string, number>;
 }
 
-export default function SurveyFlow({ config, isAdmin, onGoToDashboard }: Props) {
+export default function SurveyFlow({
+  config,
+  isAdmin,
+  surveyAuthorized,
+  onSurveyAuthorized,
+  onGoToDashboard,
+  onBackToHome,
+}: Props) {
   const [selectedQ, setSelectedQ] = useState<QuestionnaireType | null>(null);
+  const [pendingQ, setPendingQ] = useState<QuestionnaireType | null>(null);
+  const [accessCodeInput, setAccessCodeInput] = useState("");
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const [verifyingCode, setVerifyingCode] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
   const [consent1, setConsent1] = useState(false);
   const [consent2, setConsent2] = useState(false);
@@ -80,6 +108,51 @@ export default function SurveyFlow({ config, isAdmin, onGoToDashboard }: Props) 
   };
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const startQuestionnaire = (type: QuestionnaireType) => {
+    setSelectedQ(type);
+    setConsentGiven(false);
+    setStep(0);
+    scrollToTop();
+  };
+
+  const handleRequestStart = (type: QuestionnaireType) => {
+    if (surveyAuthorized || isAdmin) {
+      startQuestionnaire(type);
+      return;
+    }
+    setAccessError(null);
+    setAccessCodeInput("");
+    setPendingQ(type);
+  };
+
+  const handleVerifyAccessCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingQ) return;
+    setAccessError(null);
+    setVerifyingCode(true);
+    try {
+      const res = await fetch("/api/survey-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: accessCodeInput }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const targetQ = pendingQ;
+        setPendingQ(null);
+        setAccessCodeInput("");
+        onSurveyAuthorized();
+        startQuestionnaire(targetQ);
+      } else {
+        setAccessError(data.error || "Kode akses tidak valid.");
+      }
+    } catch {
+      setAccessError("Terjadi kesalahan jaringan. Silakan coba lagi.");
+    } finally {
+      setVerifyingCode(false);
+    }
+  };
 
   const validateBiodata = (): string[] => {
     const errs: string[] = [];
@@ -152,112 +225,265 @@ export default function SurveyFlow({ config, isAdmin, onGoToDashboard }: Props) 
       : "Kuesioner untuk mengidentifikasi dan memetakan kondisi faktor psikososial di lingkungan kerja sebagai bahan evaluasi dan upaya peningkatan kualitas lingkungan kerja.";
 
   return (
-    <div className="max-w-5xl mx-auto">
-      {/* HERO BANNER */}
-      <div className={`${bannerClass} text-white rounded-2xl p-7 mb-6 shadow-lg`}>
-        <h1 className="text-2xl font-bold mb-2">{bannerTitle}</h1>
-        <p className="text-slate-200 text-sm leading-relaxed">{bannerDesc}</p>
-      </div>
+    <div className={selectedQ === null ? "w-full" : "max-w-5xl mx-auto"}>
+      {/* HERO BANNER (ditampilkan saat kuesioner dipilih) */}
+      {selectedQ !== null && (
+        <div className={`${bannerClass} text-white rounded-2xl p-7 mb-6 shadow-lg`}>
+          <h1 className="text-2xl font-bold mb-2">{bannerTitle}</h1>
+          <p className="text-slate-200 text-sm leading-relaxed">{bannerDesc}</p>
+        </div>
+      )}
 
-      {/* 1. HALAMAN PILIHAN 3 CARD KUESIONER */}
+      {/* 1. HALAMAN PILIHAN 3 CARD KUESIONER (KATALOG ALAT UKUR) */}
       {selectedQ === null && (
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 mb-1">🗂️ Pilih Kuesioner yang Akan Diisi</h2>
-          <p className="text-sm text-slate-500 mb-5">
-            Silakan pilih salah satu kuesioner di bawah ini untuk memulai pengisian.
-          </p>
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <FolderOpen className="w-6 h-6 text-[#0B1F3A]" />
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  Katalog Alat Ukur Psikologi &amp; Psikososial K3
+                </h1>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="text-sm text-slate-600">
+                  Pilih salah satu instrumen di bawah ini untuk memulai pengisian kuesioner.
+                </p>
+                {surveyAuthorized || isAdmin ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Akses Internal Terverifikasi
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0B1F3A]/10 text-[#0B1F3A]">
+                    <KeyRound className="w-3.5 h-3.5" />
+                    Memerlukan Kode Akses Internal K3
+                  </span>
+                )}
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {onBackToHome && (
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Kembali ke Beranda</span>
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
             {/* Card 1: Psikososial */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition flex flex-col justify-between">
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200 mb-3">
-                  Kuesioner 1
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">🧠 Survei Faktor Psikososial</h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Pemetaan kondisi psikososial di lingkungan kerja meliputi <b>8 Dimensi Utama</b> dan{" "}
-                  <b>{Object.keys(SUBDIMENSION_COLUMNS).length} Sub-Dimensi</b> (tuntutan kerja,
+            <article className="h-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#1D4ED8]/40 transition flex flex-col justify-between gap-6">
+              <div className="flex flex-col gap-4">
+                <header className="flex flex-col items-start gap-2.5">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-50 text-[#1D4ED8]">
+                    Kuesioner 1
+                  </span>
+                  <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <Brain className="w-5 h-5 text-[#1D4ED8] shrink-0" />
+                    <span>Survei Faktor Psikososial</span>
+                  </h2>
+                </header>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Pemetaan kondisi psikososial di lingkungan kerja meliputi <b>8 Dimensi Utama</b>{" "}
+                  dan <b>{Object.keys(SUBDIMENSION_COLUMNS).length} Sub-Dimensi</b> (tuntutan kerja,
                   organisasi kerja, kepemimpinan, dukungan sosial, modal sosial, konflik, kesehatan,
                   dan kepribadian).
                 </p>
-                <div className="text-xs text-slate-500 space-y-1 mb-5">
-                  <div>• Skala Penilaian: <b>0 – 100</b></div>
-                  <div>• Estimasi Waktu: <b>10 – 15 menit</b></div>
-                </div>
+                <ul className="flex flex-col gap-2 pt-3 border-t border-slate-200 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                    <span>
+                      Skala Penilaian: <strong className="text-slate-900">0 – 100</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                    <span>
+                      Estimasi Waktu: <strong className="text-slate-900">10 – 15 menit</strong>
+                    </span>
+                  </li>
+                </ul>
               </div>
               <button
-                onClick={() => {
-                  setSelectedQ("psikososial");
-                  setConsentGiven(false);
-                  setStep(0);
-                  scrollToTop();
-                }}
-                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition"
+                type="button"
+                onClick={() => handleRequestStart("psikososial")}
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors"
               >
-                Mulai Kuesioner Psikososial ➡️
+                <span>Mulai Kuesioner Psikososial</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-            </div>
+            </article>
 
             {/* Card 2: DASS-42 */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-purple-400 transition flex flex-col justify-between">
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-purple-50 text-purple-700 border border-purple-200 mb-3">
-                  Kuesioner 2
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">🌿 Kuesioner DASS - 42</h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
+            <article className="h-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-indigo-400/50 transition flex flex-col justify-between gap-6">
+              <div className="flex flex-col gap-4">
+                <header className="flex flex-col items-start gap-2.5">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-indigo-50 text-indigo-700">
+                    Kuesioner 2
+                  </span>
+                  <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <HeartPulse className="w-5 h-5 text-indigo-600 shrink-0" />
+                    <span>Kuesioner DASS-42</span>
+                  </h2>
+                </header>
+                <p className="text-sm text-slate-600 leading-relaxed">
                   <b>Depression Anxiety Stress Scales (DASS-42)</b> terdiri dari <b>42 pernyataan</b>{" "}
-                  untuk skrining gejala emosional (Depresi, Kecemasan, dan Stress). Hasil digunakan
-                  untuk proses screening, bukan menetapkan diagnosis.
+                  untuk skrining gejala emosional (Depresi, Kecemasan, dan Stres), bukan penetapan
+                  diagnosis klinis.
                 </p>
-                <div className="text-xs text-slate-500 space-y-1 mb-5">
-                  <div>• Skala Penilaian: <b>0 – 3</b> (0–42 per subskala)</div>
-                  <div>• Estimasi Waktu: <b>5 – 10 menit</b></div>
+                <ul className="flex flex-col gap-2 pt-3 border-t border-slate-200 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <span>
+                      Skala Penilaian:{" "}
+                      <strong className="text-slate-900">0 – 3 (0–42/subskala)</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <span>
+                      Estimasi Waktu: <strong className="text-slate-900">5 – 10 menit</strong>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleRequestStart("dass42")}
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors"
+              >
+                <span>Mulai Kuesioner DASS-42</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </article>
+
+            {/* Card 3: MBTI */}
+            <article className="h-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#0B1F3A]/40 transition flex flex-col justify-between gap-6">
+              <div className="flex flex-col gap-4">
+                <header className="flex flex-col items-start gap-2.5">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-[#0B1F3A]/10 text-[#0B1F3A]">
+                    Kuesioner 3
+                  </span>
+                  <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <Puzzle className="w-5 h-5 text-[#0B1F3A] shrink-0" />
+                    <span>Kuesioner MBTI</span>
+                  </h2>
+                </header>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  <b>Myers-Briggs Type Indicator (MBTI)</b> terdiri dari <b>20 pasang pernyataan</b>{" "}
+                  (A–B, C–D, E–F, G–H) untuk mengenali kecenderungan tipe kepribadian kerja Anda
+                  (E/I, S/N, T/F, J/P).
+                </p>
+                <ul className="flex flex-col gap-2 pt-3 border-t border-slate-200 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <CheckSquare className="w-4 h-4 text-[#0B1F3A] shrink-0" />
+                    <span>
+                      Format: <strong className="text-slate-900">20 Pasang (4 Dimensi)</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#0B1F3A] shrink-0" />
+                    <span>
+                      Estimasi Waktu: <strong className="text-slate-900">3 – 5 menit</strong>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleRequestStart("mbti")}
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] text-white font-semibold text-sm transition-colors"
+              >
+                <span>Mulai Kuesioner MBTI</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </article>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL VERIFIKASI KODE AKSES RESPONDEN INTERNAL K3 */}
+      {pendingQ !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="survey-code-modal-title"
+          onClick={() => setPendingQ(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#0B1F3A]/10 text-[#0B1F3A] flex items-center justify-center shrink-0">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="survey-code-modal-title" className="text-base font-extrabold text-slate-900">
+                    Verifikasi Kode Akses Internal K3
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Masukkan kode akses responden yang diberikan oleh tim K3 untuk memulai pengisian.
+                  </p>
                 </div>
               </div>
               <button
-                onClick={() => {
-                  setSelectedQ("dass42");
-                  setConsentGiven(false);
-                  setStep(0);
-                  scrollToTop();
-                }}
-                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition"
+                type="button"
+                onClick={() => setPendingQ(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                aria-label="Tutup dialog"
               >
-                Mulai Kuesioner DASS-42 ➡️
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Card 3: MBTI */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex flex-col justify-between">
+            <form onSubmit={handleVerifyAccessCode} className="space-y-3">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
-                  Kuesioner 3
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">🧩 Kuesioner MBTI</h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  <b>Myers-Briggs Type Indicator (MBTI)</b> terdiri dari <b>20 pasang pernyataan</b>{" "}
-                  (A–B, C–D, E–F, G–H) untuk mengenali kecenderungan tipe kepribadian Anda (E/I,
-                  S/N, T/F, J/P) secara langsung setelah pengisian.
-                </p>
-                <div className="text-xs text-slate-500 space-y-1 mb-5">
-                  <div>• Format: <b>20 Pasang Pernyataan (4 Dimensi)</b></div>
-                  <div>• Estimasi Waktu: <b>3 – 5 menit</b></div>
-                </div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Kode Akses Responden
+                </label>
+                <input
+                  type="password"
+                  value={accessCodeInput}
+                  onChange={(e) => setAccessCodeInput(e.target.value)}
+                  placeholder="Masukkan kode akses internal..."
+                  autoFocus
+                  required
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]/20 focus:border-[#0B1F3A]"
+                />
               </div>
-              <button
-                onClick={() => {
-                  setSelectedQ("mbti");
-                  setConsentGiven(false);
-                  setStep(0);
-                  scrollToTop();
-                }}
-                className="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition"
-              >
-                Mulai Kuesioner MBTI ➡️
-              </button>
-            </div>
+
+              {accessError && (
+                <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                  {accessError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingQ(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={verifyingCode}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-colors"
+                >
+                  <span>{verifyingCode ? "Memverifikasi..." : "Verifikasi & Lanjutkan"}</span>
+                  {!verifyingCode && <ArrowRight className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

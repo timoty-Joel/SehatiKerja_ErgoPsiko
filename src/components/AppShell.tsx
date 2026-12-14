@@ -7,8 +7,6 @@ import {
   Menu,
   X,
   Lock,
-  Info,
-  CheckCircle2,
   MapPin,
   Phone,
   Mail,
@@ -17,12 +15,13 @@ import {
 } from "lucide-react";
 import type { DataRow, SurveyConfig } from "@/lib/types";
 import { getDefaultSurveyConfig } from "@/lib/scoring";
+import { BerandaView, EdukasiView, PanduanView } from "./PortalPages";
 import SurveyFlow from "./SurveyFlow";
 import PsikososialDashboard from "./PsikososialDashboard";
 import Dass42Dashboard from "./Dass42Dashboard";
 import AdminQuestionEditor from "./AdminQuestionEditor";
 
-type MenuType = "form" | "info" | "dashboard" | "editor" | "config";
+type MenuType = "beranda" | "edukasi" | "alat-ukur" | "panduan" | "dashboard" | "editor" | "config";
 
 function K3LogoIcon({ className = "w-9 h-9" }: { className?: string }) {
   return (
@@ -60,8 +59,9 @@ function K3LogoIcon({ className = "w-9 h-9" }: { className?: string }) {
 
 export default function AppShell() {
   const [isAdmin, setIsAdmin] = useState(false);
+  const [surveyAuthorized, setSurveyAuthorized] = useState(false);
   const [gsheetsConfigured, setGsheetsConfigured] = useState(false);
-  const [menu, setMenu] = useState<MenuType>("form");
+  const [menu, setMenu] = useState<MenuType>("beranda");
   const [dashType, setDashType] = useState<"psikososial" | "dass42">("psikososial");
 
   const [adminCodeInput, setAdminCodeInput] = useState("");
@@ -118,6 +118,12 @@ export default function AppShell() {
         setGsheetsConfigured(Boolean(d.gsheetsConfigured));
       })
       .catch(() => {});
+    fetch("/api/survey-auth")
+      .then((r) => r.json())
+      .then((d) => {
+        setSurveyAuthorized(Boolean(d.authorized));
+      })
+      .catch(() => {});
     loadConfig();
   }, [loadConfig]);
 
@@ -152,24 +158,30 @@ export default function AppShell() {
     await fetch("/api/admin/auth", { method: "DELETE" });
     setIsAdmin(false);
     setMobileMenuOpen(false);
-    setMenu("form");
+    setMenu("beranda");
   };
 
   const navItems: { id: MenuType; label: string }[] = isAdmin
     ? [
-        { id: "form", label: "Beranda Survei" },
+        { id: "beranda", label: "Beranda" },
+        { id: "alat-ukur", label: "Alat Ukur" },
         { id: "dashboard", label: "Dashboard Hasil" },
         { id: "editor", label: "Kelola Pertanyaan" },
         { id: "config", label: "Konfigurasi" },
       ]
     : [
-        { id: "form", label: "Beranda Survei" },
-        { id: "info", label: "Informasi Pengisian" },
+        { id: "beranda", label: "Beranda" },
+        { id: "edukasi", label: "Edukasi K3" },
+        { id: "alat-ukur", label: "Alat Ukur" },
+        { id: "panduan", label: "Panduan" },
       ];
 
   const handleSelectMenu = (id: MenuType) => {
     setMenu(id);
     setMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -196,7 +208,7 @@ export default function AppShell() {
           <div className="flex items-center gap-6 lg:gap-9 min-w-0">
             <button
               type="button"
-              onClick={() => handleSelectMenu("form")}
+              onClick={() => handleSelectMenu("beranda")}
               className="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none"
             >
               <K3LogoIcon className="w-9 h-9 shrink-0 transition-transform group-hover:scale-105" />
@@ -390,57 +402,24 @@ export default function AppShell() {
 
       {/* MAIN CONTENT */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        {menu === "form" && (
+        {menu === "beranda" && <BerandaView onNavigate={handleSelectMenu} />}
+
+        {menu === "edukasi" && <EdukasiView onNavigate={handleSelectMenu} />}
+
+        {menu === "panduan" && <PanduanView onNavigate={handleSelectMenu} />}
+
+        {menu === "alat-ukur" && (
           <SurveyFlow
             config={config}
             isAdmin={isAdmin}
+            surveyAuthorized={surveyAuthorized || isAdmin}
+            onSurveyAuthorized={() => setSurveyAuthorized(true)}
+            onBackToHome={() => handleSelectMenu("beranda")}
             onGoToDashboard={(dt) => {
               setDashType(dt);
               setMenu("dashboard");
             }}
           />
-        )}
-
-        {menu === "info" && !isAdmin && (
-          <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 text-xs font-semibold">
-              <Info className="w-3.5 h-3.5" />
-              <span>Panduan Responden · Psikologi Kerja K3</span>
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Informasi Pengisian Survei
-              </h1>
-              <p className="text-sm text-slate-600 mt-1.5">
-                Sistem Pemetaan Faktor Psikososial, Skrining Kesehatan Mental (DASS-42), dan MBTI —
-                Direktorat Pengujian, Promosi, dan Pengendalian K3.
-              </p>
-            </div>
-            <div className="space-y-3 pt-2">
-              {[
-                "Jawab setiap butir pertanyaan secara jujur sesuai kondisi dan pengalaman kerja Anda saat ini.",
-                "Identitas diri responden dijaga kerahasiaannya dan hanya digunakan untuk keperluan pemetaan serta peningkatan K3.",
-                "Data jawaban tersimpan secara aman dan terintegrasi langsung ke sistem penyimpanan Google Spreadsheet.",
-              ].map((text, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700"
-                >
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{text}</span>
-                </div>
-              ))}
-            </div>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => setMenu("form")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F3A] hover:bg-[#132E54] text-white text-sm font-semibold transition-colors"
-              >
-                Mulai Isi Survei
-              </button>
-            </div>
-          </div>
         )}
 
         {menu === "dashboard" && isAdmin && (
@@ -524,7 +503,8 @@ export default function AppShell() {
               <pre className="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto">{`GOOGLE_SPREADSHEET_ID=id_spreadsheet_anda
 GOOGLE_SERVICE_ACCOUNT_EMAIL=service-account@project.iam.gserviceaccount.com
 GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n"
-ADMIN_CODE=ADMIN2026`}</pre>
+ADMIN_CODE=ADMIN2026
+SURVEY_ACCESS_CODE=K3INTERNAL2026`}</pre>
               <div className="text-xs text-slate-600">
                 Worksheet yang digunakan otomatis: <code>Data_Responden</code> (Psikososial),{" "}
                 <code>Data_DASS42</code> (DASS-42), <code>Data_MBTI</code> (MBTI), dan{" "}
@@ -574,7 +554,7 @@ ADMIN_CODE=ADMIN2026`}</pre>
                 <li>
                   <button
                     type="button"
-                    onClick={() => handleSelectMenu("form")}
+                    onClick={() => handleSelectMenu("alat-ukur")}
                     className="hover:text-emerald-700 transition-colors text-left"
                   >
                     Katalog Dokumen &amp; Regulasi K3
@@ -583,7 +563,7 @@ ADMIN_CODE=ADMIN2026`}</pre>
                 <li>
                   <button
                     type="button"
-                    onClick={() => handleSelectMenu("form")}
+                    onClick={() => handleSelectMenu("edukasi")}
                     className="hover:text-emerald-700 transition-colors text-left"
                   >
                     Ruang Redaksi &amp; Lesson Learned
@@ -592,7 +572,7 @@ ADMIN_CODE=ADMIN2026`}</pre>
                 <li>
                   <button
                     type="button"
-                    onClick={() => handleSelectMenu(isAdmin ? "form" : "info")}
+                    onClick={() => handleSelectMenu("panduan")}
                     className="hover:text-emerald-700 transition-colors text-left"
                   >
                     Tentang &amp; Struktur Organisasi
@@ -667,14 +647,14 @@ ADMIN_CODE=ADMIN2026`}</pre>
             <div className="flex flex-wrap items-center gap-6">
               <button
                 type="button"
-                onClick={() => handleSelectMenu(isAdmin ? "form" : "info")}
+                onClick={() => handleSelectMenu("panduan")}
                 className="hover:text-slate-800 transition-colors"
               >
                 Kebijakan Privasi
               </button>
               <button
                 type="button"
-                onClick={() => handleSelectMenu(isAdmin ? "form" : "info")}
+                onClick={() => handleSelectMenu("panduan")}
                 className="hover:text-slate-800 transition-colors"
               >
                 Syarat &amp; Ketentuan
