@@ -59,7 +59,7 @@ export function BerandaView({ onNavigate }: NavigateProps) {
                 onClick={() => onNavigate("alat-ukur")}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-[#0B1F3A] text-sm font-bold hover:bg-slate-100 shadow-sm transition-colors"
               >
-                <span>Buka Halaman Alat Ukur</span>
+                <span>Buka Halaman Asesmen</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
@@ -179,7 +179,7 @@ export function BerandaView({ onNavigate }: NavigateProps) {
             onClick={() => onNavigate("alat-ukur")}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] text-white text-sm font-semibold shadow-sm transition-colors shrink-0"
           >
-            <span>Lihat Semua Alat Ukur</span>
+            <span>Lihat Semua Asesmen</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -335,11 +335,10 @@ export function EdukasiView({ onNavigate }: NavigateProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedTopic(chip.key)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-                  active
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${active
                     ? "bg-[#0B1F3A] text-white shadow-sm"
                     : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 {chip.label}
               </button>
@@ -438,7 +437,7 @@ export function EdukasiView({ onNavigate }: NavigateProps) {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] text-white text-xs font-semibold transition-colors"
               >
                 <ClipboardList className="w-3.5 h-3.5" />
-                <span>Buka Alat Ukur</span>
+                <span>Buka Asesmen</span>
               </button>
             </div>
           </div>
@@ -527,7 +526,7 @@ export function PanduanView({ onNavigate }: NavigateProps) {
               onClick={() => onNavigate("alat-ukur")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] text-white text-sm font-semibold transition-colors"
             >
-              <span>Mulai Isi Alat Ukur</span>
+              <span>Mulai Isi Asesmen</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
