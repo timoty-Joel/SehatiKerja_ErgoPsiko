@@ -207,22 +207,22 @@ export default function SurveyFlow({
     selectedQ === "dass42"
       ? "hero-banner-dass"
       : selectedQ === "mbti"
-      ? "hero-banner-mbti"
-      : "hero-banner";
+        ? "hero-banner-mbti"
+        : "hero-banner";
 
   const bannerTitle =
     selectedQ === "dass42"
       ? "🌿 Formulir Skrining Kesehatan Mental (DASS-42)"
       : selectedQ === "mbti"
-      ? "🧩 Kuesioner MBTI (Myers-Briggs Type Indicator)"
-      : "📋 Formulir Pengukuran Faktor Psikososial";
+        ? "🧩 Kuesioner MBTI (Myers-Briggs Type Indicator)"
+        : "📋 Formulir Pengukuran Faktor Psikososial";
 
   const bannerDesc =
     selectedQ === "dass42"
       ? "Kuesioner Depression Anxiety Stress Scales (DASS-42) untuk memperoleh gambaran awal kondisi kesehatan mental pegawai melalui pengukuran gejala depresi, kecemasan, dan stres."
       : selectedQ === "mbti"
-      ? "Pemetaan preferensi kepribadian berdasarkan 4 dimensi (E/I, S/N, T/F, J/P) untuk mengenali gaya komunikasi, pengambilan keputusan, dan pola kerja Anda."
-      : "Kuesioner untuk mengidentifikasi dan memetakan kondisi faktor psikososial di lingkungan kerja sebagai bahan evaluasi dan upaya peningkatan kualitas lingkungan kerja.";
+        ? "Pemetaan preferensi kepribadian berdasarkan 4 dimensi (E/I, S/N, T/F, J/P) untuk mengenali gaya komunikasi, pengambilan keputusan, dan pola kerja Anda."
+        : "Kuesioner untuk mengidentifikasi dan memetakan kondisi faktor psikososial di lingkungan kerja sebagai bahan evaluasi dan upaya peningkatan kualitas lingkungan kerja.";
 
   return (
     <div className={selectedQ === null ? "w-full" : "max-w-5xl mx-auto"}>
@@ -242,7 +242,7 @@ export default function SurveyFlow({
               <div className="flex flex-wrap items-center gap-2.5">
                 <FolderOpen className="w-6 h-6 text-[#0B1F3A]" />
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Katalog Alat Ukur Psikologi &amp; Psikososial K3
+                  Katalog Asesmen Psikologi &amp; Psikososial K3
                 </h1>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -955,29 +955,26 @@ export default function SurveyFlow({
                     )}
 
                     <div
-                      className={`rounded-xl p-4 border transition ${
-                        isAnswered
+                      className={`rounded-xl p-4 border transition ${isAnswered
                           ? "bg-blue-50/70 border-blue-300 border-l-4 border-l-blue-600"
                           : "bg-white border-slate-200 border-l-4 border-l-slate-300"
-                      }`}
+                        }`}
                     >
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                              isAnswered ? "bg-blue-600 text-white" : "bg-sky-100 text-sky-800"
-                            }`}
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${isAnswered ? "bg-blue-600 text-white" : "bg-sky-100 text-sky-800"
+                              }`}
                           >
                             {q.id}
                           </span>
                           <span className="text-xs text-slate-500 font-medium">• {subDisplay}</span>
                         </div>
                         <span
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                            isAnswered
+                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${isAnswered
                               ? "bg-blue-100 text-blue-700"
                               : "bg-slate-100 text-slate-400"
-                          }`}
+                            }`}
                         >
                           {isAnswered ? "✓ Sudah Dijawab" : "⏳ Belum Dijawab"}
                         </span>
@@ -999,11 +996,10 @@ export default function SurveyFlow({
                             return (
                               <label
                                 key={opt}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
-                                  checked
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${checked
                                     ? "bg-blue-600 text-white border-blue-600"
                                     : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                                }`}
+                                  }`}
                               >
                                 <input
                                   type="checkbox"
@@ -1040,11 +1036,10 @@ export default function SurveyFlow({
                                   }
                                   setAnswersPsiko(nextAns);
                                 }}
-                                className={`px-3.5 py-2 rounded-lg border text-xs font-medium transition ${
-                                  active
+                                className={`px-3.5 py-2 rounded-lg border text-xs font-medium transition ${active
                                     ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                                     : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                                }`}
+                                  }`}
                               >
                                 {opt}
                               </button>
@@ -1135,11 +1130,10 @@ export default function SurveyFlow({
               return (
                 <div
                   key={q.id}
-                  className={`rounded-xl p-4 border ${
-                    isAns
+                  className={`rounded-xl p-4 border ${isAns
                       ? "bg-indigo-50/60 border-indigo-300 border-l-4 border-l-indigo-600"
                       : "bg-white border-slate-200 border-l-4 border-l-slate-300"
-                  }`}
+                    }`}
                 >
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
@@ -1158,11 +1152,10 @@ export default function SurveyFlow({
                         key={opt}
                         type="button"
                         onClick={() => setAnswersDass({ ...answersDass, [q.id]: opt })}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition ${
-                          cur === opt
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition ${cur === opt
                             ? "bg-indigo-600 text-white border-indigo-600"
                             : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                        }`}
+                          }`}
                       >
                         {opt}
                       </button>
@@ -1244,11 +1237,10 @@ export default function SurveyFlow({
                   return (
                     <div
                       key={item.id}
-                      className={`rounded-xl p-4 border ${
-                        isAns
+                      className={`rounded-xl p-4 border ${isAns
                           ? "bg-violet-50/50 border-violet-300 border-l-4 border-l-violet-600"
                           : "bg-white border-slate-200 border-l-4 border-l-slate-300"
-                      }`}
+                        }`}
                     >
                       <div className="flex justify-between items-center mb-2.5">
                         <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800">
@@ -1262,11 +1254,10 @@ export default function SurveyFlow({
                         <button
                           type="button"
                           onClick={() => setAnswersMbti({ ...answersMbti, [item.id]: sec.left_code })}
-                          className={`text-left p-3 rounded-xl border text-xs leading-relaxed transition ${
-                            cur === sec.left_code
+                          className={`text-left p-3 rounded-xl border text-xs leading-relaxed transition ${cur === sec.left_code
                               ? "bg-violet-600 text-white border-violet-600 shadow-sm"
                               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                          }`}
+                            }`}
                         >
                           <div className="font-bold mb-0.5">{sec.left_label}</div>
                           <div>{item.left_text}</div>
@@ -1274,11 +1265,10 @@ export default function SurveyFlow({
                         <button
                           type="button"
                           onClick={() => setAnswersMbti({ ...answersMbti, [item.id]: sec.right_code })}
-                          className={`text-left p-3 rounded-xl border text-xs leading-relaxed transition ${
-                            cur === sec.right_code
+                          className={`text-left p-3 rounded-xl border text-xs leading-relaxed transition ${cur === sec.right_code
                               ? "bg-violet-600 text-white border-violet-600 shadow-sm"
                               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                          }`}
+                            }`}
                         >
                           <div className="font-bold mb-0.5">{sec.right_label}</div>
                           <div>{item.right_text}</div>
@@ -1371,8 +1361,8 @@ export default function SurveyFlow({
                       {selectedQ === "psikososial"
                         ? "Faktor Psikososial"
                         : selectedQ === "dass42"
-                        ? "DASS-42"
-                        : "MBTI"}
+                          ? "DASS-42"
+                          : "MBTI"}
                     </b>{" "}
                     siap dikirim dan disimpan ke Google Spreadsheet.
                   </p>
@@ -1401,8 +1391,8 @@ export default function SurveyFlow({
                 {submitting
                   ? "Menyimpan ke Spreadsheet..."
                   : selectedQ === "mbti"
-                  ? "🚀 Kirim & Lihat Hasil MBTI"
-                  : "🚀 Kirim Jawaban Survei Sekarang"}
+                    ? "🚀 Kirim & Lihat Hasil MBTI"
+                    : "🚀 Kirim Jawaban Survei Sekarang"}
               </button>
             </div>
           </div>
@@ -1524,20 +1514,18 @@ export default function SurveyFlow({
                 <div key={n.title} className="space-y-1.5">
                   <div className="font-bold text-sm text-slate-900">{n.title}</div>
                   <div
-                    className={`text-xs px-3 py-2 rounded-lg ${
-                      win === pl
+                    className={`text-xs px-3 py-2 rounded-lg ${win === pl
                         ? "bg-blue-50 border-l-4 border-blue-600 font-semibold text-slate-900"
                         : "text-slate-500"
-                    }`}
+                      }`}
                   >
                     - <b>{pl}</b>: {String(n[pl])} {win === pl ? "✅ (Kecenderungan Anda)" : ""}
                   </div>
                   <div
-                    className={`text-xs px-3 py-2 rounded-lg ${
-                      win === pr
+                    className={`text-xs px-3 py-2 rounded-lg ${win === pr
                         ? "bg-blue-50 border-l-4 border-blue-600 font-semibold text-slate-900"
                         : "text-slate-500"
-                    }`}
+                      }`}
                   >
                     - <b>{pr}</b>: {String(n[pr])} {win === pr ? "✅ (Kecenderungan Anda)" : ""}
                   </div>
