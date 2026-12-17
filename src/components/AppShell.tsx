@@ -164,7 +164,7 @@ export default function AppShell() {
   const navItems: { id: MenuType; label: string }[] = isAdmin
     ? [
       { id: "beranda", label: "Beranda" },
-      { id: "alat-ukur", label: "Alat Ukur" },
+      { id: "alat-ukur", label: "Asesmen" },
       { id: "dashboard", label: "Dashboard Hasil" },
       { id: "editor", label: "Kelola Pertanyaan" },
       { id: "config", label: "Konfigurasi" },
@@ -232,8 +232,8 @@ export default function AppShell() {
                     type="button"
                     onClick={() => handleSelectMenu(item.id)}
                     className={`px-4 py-2 rounded-full text-sm transition-colors ${active
-                        ? "bg-emerald-100/80 text-emerald-800 font-semibold"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
+                      ? "bg-emerald-100/80 text-emerald-800 font-semibold"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
                       }`}
                   >
                     {item.label}
@@ -248,8 +248,8 @@ export default function AppShell() {
             {isAdmin && (
               <span
                 className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${gsheetsConfigured
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-amber-50 text-amber-700 border-amber-200"
                   }`}
               >
                 <span
@@ -305,8 +305,8 @@ export default function AppShell() {
                   type="button"
                   onClick={() => handleSelectMenu(item.id)}
                   className={`w-full text-left px-4 py-2.5 rounded-full text-sm transition-colors ${active
-                      ? "bg-emerald-100/80 text-emerald-800 font-semibold"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
+                    ? "bg-emerald-100/80 text-emerald-800 font-semibold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
                     }`}
                 >
                   {item.label}
@@ -424,8 +424,8 @@ export default function AppShell() {
               <button
                 onClick={() => setDashType("psikososial")}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition ${dashType === "psikososial"
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100"
                   }`}
               >
                 🧠 Dashboard Kuesioner 1: Psikososial
@@ -433,8 +433,8 @@ export default function AppShell() {
               <button
                 onClick={() => setDashType("dass42")}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition ${dashType === "dass42"
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-indigo-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100"
                   }`}
               >
                 🌿 Dashboard Kuesioner 2: DASS-42
