@@ -13,7 +13,7 @@ import {
   Instagram,
   Clock,
 } from "lucide-react";
-import type { DataRow, SurveyConfig } from "@/lib/types";
+import type { DataRow, QuestionnaireType, SurveyConfig } from "@/lib/types";
 import { getDefaultSurveyConfig } from "@/lib/scoring";
 import { BerandaView, EdukasiView, PanduanView } from "./PortalPages";
 import SurveyFlow from "./SurveyFlow";
@@ -59,7 +59,12 @@ function K3LogoIcon({ className = "w-9 h-9" }: { className?: string }) {
 
 export default function AppShell() {
   const [isAdmin, setIsAdmin] = useState(false);
-  const [surveyAuthorized, setSurveyAuthorized] = useState(false);
+  const [authorizedMap, setAuthorizedMap] = useState<Record<QuestionnaireType, boolean>>({
+    psikososial: false,
+    dass42: false,
+    mbti: false,
+    vasf: false,
+  });
   const [gsheetsConfigured, setGsheetsConfigured] = useState(false);
   const [menu, setMenu] = useState<MenuType>("beranda");
   const [dashType, setDashType] = useState<"psikososial" | "dass42">("psikososial");
@@ -121,7 +126,9 @@ export default function AppShell() {
     fetch("/api/survey-auth")
       .then((r) => r.json())
       .then((d) => {
-        setSurveyAuthorized(Boolean(d.authorized));
+        if (d.authorizedMap) {
+          setAuthorizedMap(d.authorizedMap);
+        }
       })
       .catch(() => { });
     loadConfig();
@@ -408,8 +415,10 @@ export default function AppShell() {
           <SurveyFlow
             config={config}
             isAdmin={isAdmin}
-            surveyAuthorized={surveyAuthorized || isAdmin}
-            onSurveyAuthorized={() => setSurveyAuthorized(true)}
+            authorizedMap={authorizedMap}
+            onSurveyAuthorized={(qType) =>
+              setAuthorizedMap((prev) => ({ ...prev, [qType]: true }))
+            }
             onBackToHome={() => handleSelectMenu("beranda")}
             onGoToDashboard={(dt) => {
               setDashType(dt);
@@ -498,7 +507,10 @@ export default function AppShell() {
 GOOGLE_SERVICE_ACCOUNT_EMAIL=service-account@project.iam.gserviceaccount.com
 GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n"
 ADMIN_CODE=ADMIN2026
-SURVEY_ACCESS_CODE=K3INTERNAL2026`}</pre>
+SURVEY_CODE_PSIKOSOSIAL=SiapKerja321
+SURVEY_CODE_DASS42=JiwaYangSehat
+SURVEY_CODE_MBTI=Personality123
+SURVEY_CODE_VASF=K3Pengemudi`}</pre>
               <div className="text-xs text-slate-600">
                 Worksheet yang digunakan otomatis: <code>Data_Responden</code> (Psikososial),{" "}
                 <code>Data_DASS42</code> (DASS-42), <code>Data_MBTI</code> (MBTI),{" "}

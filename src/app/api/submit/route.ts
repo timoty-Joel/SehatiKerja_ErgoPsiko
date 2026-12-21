@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isSurveyAuthorized } from "@/lib/adminAuth";
+import { isSurveyAuthorizedFor, isValidQuestionnaireType } from "@/lib/adminAuth";
 import {
   DIMENSION_COLUMNS,
   SUBDIMENSION_COLUMNS,
@@ -32,20 +32,25 @@ function randomId(prefix: string): string {
 }
 
 export async function POST(req: Request) {
-  if (!(await isSurveyAuthorized())) {
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          "Sesi akses survei tidak valid atau telah berakhir. Silakan masukkan kode akses internal K3 terlebih dahulu.",
-      },
-      { status: 401 }
-    );
-  }
-
   try {
     const body = await req.json();
     const type = body?.type as QuestionnaireType;
+
+    if (!isValidQuestionnaireType(type)) {
+      return NextResponse.json({ error: "Tipe kuesioner tidak dikenal." }, { status: 400 });
+    }
+
+    if (!(await isSurveyAuthorizedFor(type))) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Sesi akses survei tidak valid atau telah berakhir. Silakan masukkan kode akses kuesioner ini terlebih dahulu.",
+        },
+        { status: 401 }
+      );
+    }
+
     const biodata = (body?.biodata || {}) as Biodata;
     const answers = (body?.answers || {}) as Record<string, string>;
 

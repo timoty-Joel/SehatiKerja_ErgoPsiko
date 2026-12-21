@@ -33,11 +33,18 @@ import {
 interface Props {
   config: SurveyConfig;
   isAdmin: boolean;
-  surveyAuthorized: boolean;
-  onSurveyAuthorized: () => void;
+  authorizedMap: Record<QuestionnaireType, boolean>;
+  onSurveyAuthorized: (type: QuestionnaireType) => void;
   onGoToDashboard: (dashType: "psikososial" | "dass42") => void;
   onBackToHome?: () => void;
 }
+
+const QUESTIONNAIRE_LABELS: Record<QuestionnaireType, string> = {
+  psikososial: "Survei Faktor Psikososial",
+  dass42: "Kuesioner DASS-42",
+  mbti: "Kuesioner MBTI",
+  vasf: "Skrining Kondisi Kelelahan Pengemudi (VAS-F)",
+};
 
 const INITIAL_BIODATA: Biodata = {
   bidang: "",
@@ -109,7 +116,7 @@ interface SubmissionResult {
 export default function SurveyFlow({
   config,
   isAdmin,
-  surveyAuthorized,
+  authorizedMap,
   onSurveyAuthorized,
   onGoToDashboard,
   onBackToHome,
@@ -164,8 +171,10 @@ export default function SurveyFlow({
     scrollToTop();
   };
 
+  const isUnlocked = (type: QuestionnaireType) => isAdmin || Boolean(authorizedMap[type]);
+
   const handleRequestStart = (type: QuestionnaireType) => {
-    if (surveyAuthorized || isAdmin) {
+    if (isUnlocked(type)) {
       startQuestionnaire(type);
       return;
     }
@@ -183,14 +192,14 @@ export default function SurveyFlow({
       const res = await fetch("/api/survey-auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: accessCodeInput }),
+        body: JSON.stringify({ type: pendingQ, code: accessCodeInput }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         const targetQ = pendingQ;
         setPendingQ(null);
         setAccessCodeInput("");
-        onSurveyAuthorized();
+        onSurveyAuthorized(targetQ);
         startQuestionnaire(targetQ);
       } else {
         setAccessError(data.error || "Kode akses tidak valid.");
@@ -330,15 +339,15 @@ export default function SurveyFlow({
                 <p className="text-sm text-slate-600">
                   Pilih salah satu instrumen di bawah ini untuk memulai pengisian kuesioner.
                 </p>
-                {surveyAuthorized || isAdmin ? (
+                {isAdmin ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    Akses Internal Terverifikasi
+                    Akses Admin Aktif
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0B1F3A]/10 text-[#0B1F3A]">
                     <KeyRound className="w-3.5 h-3.5" />
-                    Memerlukan Kode Akses Internal K3
+                    Memerlukan Kode Akses Per Kuesioner
                   </span>
                 )}
               </div>
@@ -550,10 +559,11 @@ export default function SurveyFlow({
                 </div>
                 <div>
                   <h3 id="survey-code-modal-title" className="text-base font-extrabold text-slate-900">
-                    Verifikasi Kode Akses Internal K3
+                    Verifikasi Kode Akses Kuesioner
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Masukkan kode akses responden yang diberikan oleh tim K3 untuk memulai pengisian.
+                    Masukkan kode akses khusus untuk{" "}
+                    <b className="text-slate-800">{QUESTIONNAIRE_LABELS[pendingQ]}</b>.
                   </p>
                 </div>
               </div>
