@@ -501,7 +501,8 @@ ADMIN_CODE=ADMIN2026
 SURVEY_ACCESS_CODE=K3INTERNAL2026`}</pre>
               <div className="text-xs text-slate-600">
                 Worksheet yang digunakan otomatis: <code>Data_Responden</code> (Psikososial),{" "}
-                <code>Data_DASS42</code> (DASS-42), <code>Data_MBTI</code> (MBTI), dan{" "}
+                <code>Data_DASS42</code> (DASS-42), <code>Data_MBTI</code> (MBTI),{" "}
+                <code>Data_VASF</code> (Kelelahan Pengemudi), dan{" "}
                 <code>Konfigurasi_Survei</code> (Admin Editor).
               </div>
             </div>

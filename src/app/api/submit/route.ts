@@ -5,11 +5,13 @@ import {
   SUBDIMENSION_COLUMNS,
   DASS42_QUESTIONS,
   MBTI_SECTIONS,
+  VASF_ITEMS,
   calculateCategoryScores,
   calculateSubdimensionScores,
   validateSurveyResponse,
   calculateDass42Scores,
   calculateMbtiScores,
+  calculateVasfScores,
 } from "@/lib/scoring";
 import {
   WORKSHEETS,
@@ -17,7 +19,7 @@ import {
   appendLocalJsonFallback,
   loadSurveyConfigServer,
 } from "@/lib/sheets";
-import type { Biodata, QuestionnaireType } from "@/lib/types";
+import type { Biodata, DriverBiodata, QuestionnaireType } from "@/lib/types";
 
 function formatTimestampWIB(): string {
   const now = new Date();
@@ -177,6 +179,49 @@ export async function POST(req: Request) {
         mbti_type: mbtiType,
         counts,
         summary_note: summaryNote,
+      });
+    }
+
+    if (type === "vasf") {
+      const driverBio = (body?.driverBiodata || {}) as DriverBiodata;
+      const idResp = randomId("VASF");
+      const { fatigueMean, energyMean, fatigueCategory, energyCategory } =
+        calculateVasfScores(answers);
+
+      const record: Record<string, string | number> = {
+        ID_Responden: idResp,
+        Waktu_Pengisian: timestamp,
+        Nama_Inisial: driverBio.nama || "Anonim",
+        Usia_Tahun: driverBio.usia_tahun ?? 0,
+        Tinggi_Badan_cm: driverBio.tinggi_badan ?? 0,
+        Berat_Badan_kg: driverBio.berat_badan ?? 0,
+        Pendidikan: driverBio.pendidikan || "-",
+        Status_Pernikahan: driverBio.status_perkawinan || "-",
+        Masa_Kerja_Pengemudi: driverBio.masa_kerja_pengemudi || "-",
+        Status_Hubungan_Kerja: driverBio.status_hubungan_kerja || "-",
+        Rata_Rata_Fatigue_mm: fatigueMean,
+        Kategori_Fatigue: fatigueCategory,
+        Rata_Rata_Energy_mm: energyMean,
+        Kategori_Energy: energyCategory,
+      };
+
+      for (const item of VASF_ITEMS) {
+        const val = Number(answers[item.id]);
+        record[item.id] = Number.isNaN(val) ? "" : Math.max(0, Math.min(100, Math.round(val)));
+      }
+
+      const gsheetSaved = await appendWorksheetRow(WORKSHEETS.vasf, record);
+      const localSaved = appendLocalJsonFallback("vasf_submissions.json", record);
+
+      return NextResponse.json({
+        success: true,
+        id_responden: idResp,
+        gsheet_saved: gsheetSaved,
+        local_saved: localSaved,
+        fatigue_mean: fatigueMean,
+        energy_mean: energyMean,
+        fatigue_category: fatigueCategory,
+        energy_category: energyCategory,
       });
     }
 

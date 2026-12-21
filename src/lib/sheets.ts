@@ -9,6 +9,7 @@ export const WORKSHEETS = {
   psikososial: "Data_Responden",
   dass42: "Data_DASS42",
   mbti: "Data_MBTI",
+  vasf: "Data_VASF",
   config: "Konfigurasi_Survei",
 } as const;
 

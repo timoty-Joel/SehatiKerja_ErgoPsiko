@@ -90,7 +90,7 @@ export function BerandaView({ onNavigate }: NavigateProps) {
                 <span className="text-xs font-semibold text-slate-500">Data Rahasia</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xl font-extrabold text-[#1D4ED8] tabular-nums">3</span>
+                <span className="text-xl font-extrabold text-[#1D4ED8] tabular-nums">4</span>
                 <span className="text-xs font-semibold text-slate-500">Instrumen K3</span>
               </div>
             </div>
@@ -511,11 +511,20 @@ export function PanduanView({ onNavigate }: NavigateProps) {
                 kecemasan, dan suasana hati tertekan.
               </p>
             </div>
-            <div className="py-4 last:pb-1 flex flex-col gap-1">
+            <div className="py-4 flex flex-col gap-1">
               <span className="text-sm font-bold text-[#0B1F3A]">Kuesioner MBTI</span>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Gunakan untuk mengenali preferensi komunikasi, gaya kerja, dan kecenderungan
                 pengambilan keputusan dalam tim K3.
+              </p>
+            </div>
+            <div className="py-4 last:pb-1 flex flex-col gap-1">
+              <span className="text-sm font-bold text-amber-700">
+                Skrining Kondisi Kelelahan Pengemudi (VAS-F)
+              </span>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Gunakan untuk skrining kondisi kelelahan (Fatigue / Unfavorable) dan tingkat energi
+                (Energy / Favorable) pengemudi menggunakan skala slider 0–100 mm.
               </p>
             </div>
           </div>

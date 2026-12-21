@@ -5,6 +5,7 @@ import type {
   MbtiSection,
   MbtiDimensionNote,
   Polarity,
+  VasfItem,
 } from "./types";
 
 export const BIDANG_OPTIONS: string[] = rawData.BIDANG_OPTIONS;
@@ -347,6 +348,230 @@ export function calculateMbtiScores(answers: Record<string, string>) {
     mbtiType: letters.join(""),
     counts,
     summaryNote: selectedNotes.join(" | "),
+  };
+}
+
+// =====================================================================
+// VAS-F (VISUAL ANALOGUE SCALE – FATIGUE) — SKRINING KELELAHAN PENGEMUDI
+// =====================================================================
+export const VASF_ITEMS: VasfItem[] = [
+  {
+    id: "VASF_1",
+    no: 1,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all tired",
+    left_id: "Tidak sama sekali lelah",
+    right_en: "Extremely tired",
+    right_id: "Sangat lelah",
+  },
+  {
+    id: "VASF_2",
+    no: 2,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all sleepy",
+    left_id: "Tidak sama sekali mengantuk",
+    right_en: "Extremely sleepy",
+    right_id: "Sangat mengantuk",
+  },
+  {
+    id: "VASF_3",
+    no: 3,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all drowsy",
+    left_id: "Tidak sama sekali mengantuk berat",
+    right_en: "Extremely drowsy",
+    right_id: "Sangat mengantuk berat",
+  },
+  {
+    id: "VASF_4",
+    no: 4,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all fatigued",
+    left_id: "Tidak sama sekali kehabisan tenaga",
+    right_en: "Extremely fatigued",
+    right_id: "Sangat kehabisan tenaga",
+  },
+  {
+    id: "VASF_5",
+    no: 5,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all worn out",
+    left_id: "Tidak sama sekali letih",
+    right_en: "Extremely worn out",
+    right_id: "Sangat letih",
+  },
+  {
+    id: "VASF_6",
+    no: 6,
+    type: "Energy",
+    polarity: "Favorable",
+    left_en: "Not at all energetic",
+    left_id: "Tidak sama sekali berenergi",
+    right_en: "Extremely energetic",
+    right_id: "Sangat berenergi",
+  },
+  {
+    id: "VASF_7",
+    no: 7,
+    type: "Energy",
+    polarity: "Favorable",
+    left_en: "Not at all active",
+    left_id: "Tidak sama sekali aktif",
+    right_en: "Extremely active",
+    right_id: "Sangat aktif",
+  },
+  {
+    id: "VASF_8",
+    no: 8,
+    type: "Energy",
+    polarity: "Favorable",
+    left_en: "Not at all vigorous",
+    left_id: "Tidak sama sekali bertenaga",
+    right_en: "Extremely vigorous",
+    right_id: "Sangat bertenaga",
+  },
+  {
+    id: "VASF_9",
+    no: 9,
+    type: "Energy",
+    polarity: "Favorable",
+    left_en: "Not at all efficient",
+    left_id: "Sama sekali tidak efisien",
+    right_en: "Extremely efficient",
+    right_id: "Sangat efisien",
+  },
+  {
+    id: "VASF_10",
+    no: 10,
+    type: "Energy",
+    polarity: "Favorable",
+    left_en: "Not at all lively",
+    left_id: "Tidak sama sekali bersemangat",
+    right_en: "Extremely lively",
+    right_id: "Sangat bersemangat",
+  },
+  {
+    id: "VASF_11",
+    no: 11,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all bushed",
+    left_id: "Tidak sama sekali merasa terbebani",
+    right_en: "Totally bushed",
+    right_id: "Benar-benar merasa terbebani",
+  },
+  {
+    id: "VASF_12",
+    no: 12,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Not at all exhausted",
+    left_id: "Tidak sama sekali kelelahan",
+    right_en: "Totally exhausted",
+    right_id: "Benar-benar kelelahan",
+  },
+  {
+    id: "VASF_13",
+    no: 13,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Keeping my eyes open is no effort at all",
+    left_id: "Mempertahankan mata tetap terbuka sama sekali tidak membutuhkan usaha sama sekali",
+    right_en: "Keeping my eyes open is a tremendous chore",
+    right_id: "Mempertahankan mata tetap terbuka membutuhkan usaha yang sangat besar",
+  },
+  {
+    id: "VASF_14",
+    no: 14,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Moving my body is no effort at all",
+    left_id: "Menggerakkan tubuh sama sekali tidak membutuhkan usaha sama sekali",
+    right_en: "Moving my body is a tremendous chore",
+    right_id: "Menggerakkan tubuh membutuhkan usaha yang sangat besar",
+  },
+  {
+    id: "VASF_15",
+    no: 15,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Concentrating is no effort at all",
+    left_id: "Berkonsentrasi tidak membutuhkan usaha sama sekali",
+    right_en: "Concentrating is a tremendous chore",
+    right_id: "Berkonsentrasi membutuhkan usaha yang sangat besar",
+  },
+  {
+    id: "VASF_16",
+    no: 16,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "Carrying on a conversation is no effort at all",
+    left_id: "Melanjutkan percakapan tidak membutuhkan usaha sama sekali",
+    right_en: "Carrying on a conversation is a tremendous chore",
+    right_id: "Melanjutkan percakapan membutuhkan usaha yang sangat besar",
+  },
+  {
+    id: "VASF_17",
+    no: 17,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "I have absolutely no desire to close my eyes",
+    left_id: "Saya sama sekali tidak ingin memejamkan mata",
+    right_en: "I have a tremendous desire to close my eyes",
+    right_id: "Saya sangat ingin memejamkan mata",
+  },
+  {
+    id: "VASF_18",
+    no: 18,
+    type: "Fatigue",
+    polarity: "Unfavorable",
+    left_en: "I have absolutely no desire to lie down",
+    left_id: "Saya sama sekali tidak ingin berbaring",
+    right_en: "I have a tremendous desire to lie down",
+    right_id: "Saya sangat ingin berbaring",
+  },
+];
+
+export function calculateVasfScores(answers: Record<string, string | number>) {
+  const fatigueVals: number[] = [];
+  const energyVals: number[] = [];
+
+  for (const item of VASF_ITEMS) {
+    const raw = answers[item.id];
+    const num = Number(raw);
+    if (raw === undefined || raw === "" || Number.isNaN(num)) continue;
+    const clamped = Math.max(0, Math.min(100, Math.round(num)));
+    if (item.type === "Fatigue") {
+      fatigueVals.push(clamped);
+    } else {
+      energyVals.push(clamped);
+    }
+  }
+
+  const fatigueMean =
+    fatigueVals.length > 0
+      ? Math.round((fatigueVals.reduce((a, b) => a + b, 0) / fatigueVals.length) * 10) / 10
+      : 0;
+  const energyMean =
+    energyVals.length > 0
+      ? Math.round((energyVals.reduce((a, b) => a + b, 0) / energyVals.length) * 10) / 10
+      : 0;
+
+  const fatigueCategory =
+    fatigueMean < 35 ? "Rendah" : fatigueMean < 65 ? "Sedang" : "Tinggi";
+  const energyCategory =
+    energyMean >= 65 ? "Tinggi" : energyMean >= 35 ? "Sedang" : "Rendah";
+
+  return {
+    fatigueMean,
+    energyMean,
+    fatigueCategory,
+    energyCategory,
   };
 }
 

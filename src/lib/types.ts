@@ -76,7 +76,29 @@ export interface Biodata {
   status_perkawinan: string;
 }
 
-export type QuestionnaireType = "psikososial" | "dass42" | "mbti";
+export interface VasfItem {
+  id: string;
+  no: number;
+  type: "Fatigue" | "Energy";
+  polarity: Polarity;
+  left_en: string;
+  left_id: string;
+  right_en: string;
+  right_id: string;
+}
+
+export interface DriverBiodata {
+  nama: string;
+  usia_tahun: number | null;
+  tinggi_badan: number | null;
+  berat_badan: number | null;
+  pendidikan: string;
+  status_perkawinan: string;
+  masa_kerja_pengemudi: string;
+  status_hubungan_kerja: string;
+}
+
+export type QuestionnaireType = "psikososial" | "dass42" | "mbti" | "vasf";
 
 export type DataRow = Record<string, string | number | undefined>;
 
