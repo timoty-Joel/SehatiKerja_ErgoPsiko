@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- 11-tooth official K3 gear emblem -->
+  <g fill="#006837">
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(0 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(32.727 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(65.455 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(98.182 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(130.909 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(163.636 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(196.364 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(229.091 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(261.818 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(294.545 50 50)" />
+    <polygon points="44.2,3 55.8,3 58.2,17 41.8,17" transform="rotate(327.273 50 50)" />
+  </g>
+  <!-- Outer gear body -->
+  <circle cx="50" cy="50" r="36" fill="#006837" />
+  <!-- Inner white circle -->
+  <circle cx="50" cy="50" r="24.5" fill="#FFFFFF" />
+  <!-- Bold K3 Cross -->
+  <rect x="43.2" y="31.5" width="13.6" height="37" fill="#006837" />
+  <rect x="31.5" y="43.2" width="37" height="13.6" fill="#006837" />
+</svg>
+

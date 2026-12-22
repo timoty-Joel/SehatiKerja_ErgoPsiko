@@ -50,6 +50,9 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 export async function isSurveyAuthorizedFor(type: QuestionnaireType): Promise<boolean> {
+  if (type === "vasf") {
+    return true;
+  }
   const store = await cookies();
   if (store.get(ADMIN_COOKIE_NAME)?.value === "authorized") {
     return true;
@@ -71,8 +74,6 @@ export async function getAuthorizedSurveyTypes(): Promise<Record<QuestionnaireTy
     mbti:
       isAdmin ||
       store.get(getSurveyCookieName("mbti"))?.value === getSurveySessionToken("mbti"),
-    vasf:
-      isAdmin ||
-      store.get(getSurveyCookieName("vasf"))?.value === getSurveySessionToken("vasf"),
+    vasf: true,
   };
 }

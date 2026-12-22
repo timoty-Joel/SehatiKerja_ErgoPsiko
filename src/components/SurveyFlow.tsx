@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import {
   FolderOpen,
   ArrowLeft,
@@ -15,6 +16,10 @@ import {
   ShieldCheck,
   X,
   Gauge,
+  QrCode,
+  Download,
+  Copy,
+  Check,
 } from "lucide-react";
 import type { Biodata, DriverBiodata, QuestionnaireType, SurveyConfig } from "@/lib/types";
 import {
@@ -34,6 +39,8 @@ interface Props {
   config: SurveyConfig;
   isAdmin: boolean;
   authorizedMap: Record<QuestionnaireType, boolean>;
+  initialQuestionnaire?: QuestionnaireType | null;
+  onInitialQuestionnaireHandled?: () => void;
   onSurveyAuthorized: (type: QuestionnaireType) => void;
   onGoToDashboard: (dashType: "psikososial" | "dass42") => void;
   onBackToHome?: () => void;
@@ -117,6 +124,8 @@ export default function SurveyFlow({
   config,
   isAdmin,
   authorizedMap,
+  initialQuestionnaire,
+  onInitialQuestionnaireHandled,
   onSurveyAuthorized,
   onGoToDashboard,
   onBackToHome,
@@ -126,6 +135,11 @@ export default function SurveyFlow({
   const [accessCodeInput, setAccessCodeInput] = useState("");
   const [accessError, setAccessError] = useState<string | null>(null);
   const [verifyingCode, setVerifyingCode] = useState(false);
+
+  const [showVasfQr, setShowVasfQr] = useState(false);
+  const [vasfQrUrl, setVasfQrUrl] = useState("");
+  const [vasfQrDataUrl, setVasfQrDataUrl] = useState("");
+  const [copiedQrLink, setCopiedQrLink] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
   const [consent1, setConsent1] = useState(false);
   const [consent2, setConsent2] = useState(false);
@@ -171,7 +185,49 @@ export default function SurveyFlow({
     scrollToTop();
   };
 
-  const isUnlocked = (type: QuestionnaireType) => isAdmin || Boolean(authorizedMap[type]);
+  const isUnlocked = (type: QuestionnaireType) =>
+    type === "vasf" || isAdmin || Boolean(authorizedMap[type]);
+
+  useEffect(() => {
+    if (initialQuestionnaire === "vasf") {
+      setSelectedQ("vasf");
+      setConsentGiven(false);
+      setStep(0);
+      onInitialQuestionnaireHandled?.();
+    }
+  }, [initialQuestionnaire, onInitialQuestionnaireHandled]);
+
+  const handleOpenVasfQr = async () => {
+    if (typeof window === "undefined") return;
+    const targetUrl = `${window.location.origin}/?q=vasf`;
+    setVasfQrUrl(targetUrl);
+    setCopiedQrLink(false);
+    try {
+      const dataUrl = await QRCode.toDataURL(targetUrl, {
+        width: 640,
+        margin: 2,
+        color: {
+          dark: "#0B1F3A",
+          light: "#FFFFFF",
+        },
+      });
+      setVasfQrDataUrl(dataUrl);
+    } catch {
+      setVasfQrDataUrl("");
+    }
+    setShowVasfQr(true);
+  };
+
+  const handleCopyVasfLink = async () => {
+    if (!vasfQrUrl) return;
+    try {
+      await navigator.clipboard.writeText(vasfQrUrl);
+      setCopiedQrLink(true);
+      setTimeout(() => setCopiedQrLink(false), 2000);
+    } catch {
+      // ignore clipboard error
+    }
+  };
 
   const handleRequestStart = (type: QuestionnaireType) => {
     if (isUnlocked(type)) {
@@ -498,9 +554,15 @@ export default function SurveyFlow({
             <article className="h-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-amber-500/50 transition flex flex-col justify-between gap-6">
               <div className="flex flex-col gap-4">
                 <header className="flex flex-col items-start gap-2.5">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-50 text-amber-800">
-                    Kuesioner 4
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-50 text-amber-800">
+                      Kuesioner 4
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <ShieldCheck className="w-3 h-3" />
+                      Akses Terbuka (Tanpa Kode)
+                    </span>
+                  </div>
                   <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
                     <Gauge className="w-5 h-5 text-amber-600 shrink-0" />
                     <span>Skrining Kondisi Kelelahan Pengemudi</span>
@@ -526,15 +588,113 @@ export default function SurveyFlow({
                   </li>
                 </ul>
               </div>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleRequestStart("vasf")}
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition-colors"
+                >
+                  <span>Mulai Skrining Pengemudi</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenVasfQr}
+                  title="Tampilkan & Unduh QR Code"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm transition-colors shrink-0"
+                >
+                  <QrCode className="w-4 h-4 text-[#0B1F3A]" />
+                  <span>QR Code</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL QR CODE SKRINING PENGEMUDI (VAS-F) */}
+      {showVasfQr && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vasf-qr-modal-title"
+          onClick={() => setShowVasfQr(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#0B1F3A]/10 text-[#0B1F3A] flex items-center justify-center shrink-0">
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="vasf-qr-modal-title" className="text-base font-extrabold text-slate-900">
+                    QR Skrining Pengemudi
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Pindai untuk langsung mengisi VAS-F (tanpa kata sandi).
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => handleRequestStart("vasf")}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition-colors"
+                onClick={() => setShowVasfQr(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                aria-label="Tutup QR Code"
               >
-                <span>Mulai Skrining Pengemudi</span>
-                <ArrowRight className="w-4 h-4" />
+                <X className="w-4 h-4" />
               </button>
-            </article>
+            </div>
+
+            <div className="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              {vasfQrDataUrl ? (
+                <img
+                  src={vasfQrDataUrl}
+                  alt="QR Code Skrining Kondisi Kelelahan Pengemudi"
+                  className="w-56 h-56 rounded-xl bg-white p-2 border border-slate-200 shadow-sm"
+                />
+              ) : (
+                <div className="w-56 h-56 flex items-center justify-center text-xs text-slate-400">
+                  Membuat QR Code...
+                </div>
+              )}
+              <div className="mt-3 text-[11px] font-mono text-slate-600 break-all text-center px-2">
+                {vasfQrUrl}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handleCopyVasfLink}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+              >
+                {copiedQrLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-700">Tersalin!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Salin Link</span>
+                  </>
+                )}
+              </button>
+              {vasfQrDataUrl && (
+                <a
+                  href={vasfQrDataUrl}
+                  download="QR_Skrining_Kelelahan_Pengemudi.png"
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0B1F3A] hover:bg-[#132E54] text-white text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Unduh PNG</span>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}

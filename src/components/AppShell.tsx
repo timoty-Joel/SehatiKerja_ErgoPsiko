@@ -26,33 +26,29 @@ type MenuType = "beranda" | "edukasi" | "alat-ukur" | "panduan" | "dashboard" | 
 function K3LogoIcon({ className = "w-9 h-9" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* 11-tooth K3 gear ring */}
-      <g fill="#15803D">
+      {/* 11-tooth official K3 gear emblem */}
+      <g fill="#006837">
         {Array.from({ length: 11 }).map((_, idx) => {
           const angle = (idx * 360) / 11;
           return (
-            <rect
+            <polygon
               key={idx}
-              x="18.2"
-              y="2.2"
-              width="3.6"
-              height="5.2"
-              rx="1.2"
-              transform={`rotate(${angle} 20 20)`}
+              points="44.2,3 55.8,3 58.2,17 41.8,17"
+              transform={`rotate(${angle} 50 50)`}
             />
           );
         })}
       </g>
-      <circle cx="20" cy="20" r="12.5" stroke="#15803D" strokeWidth="3.2" fill="#FFFFFF" />
-      {/* K3 Cross */}
-      <rect x="17.6" y="12.2" width="4.8" height="15.6" rx="1" fill="#15803D" />
-      <rect x="12.2" y="17.6" width="15.6" height="4.8" rx="1" fill="#15803D" />
+      <circle cx="50" cy="50" r="36" fill="#006837" />
+      <circle cx="50" cy="50" r="24.5" fill="#FFFFFF" />
+      <rect x="43.2" y="31.5" width="13.6" height="37" fill="#006837" />
+      <rect x="31.5" y="43.2" width="37" height="13.6" fill="#006837" />
     </svg>
   );
 }
@@ -63,10 +59,11 @@ export default function AppShell() {
     psikososial: false,
     dass42: false,
     mbti: false,
-    vasf: false,
+    vasf: true,
   });
   const [gsheetsConfigured, setGsheetsConfigured] = useState(false);
   const [menu, setMenu] = useState<MenuType>("beranda");
+  const [initialQ, setInitialQ] = useState<QuestionnaireType | null>(null);
   const [dashType, setDashType] = useState<"psikososial" | "dass42">("psikososial");
 
   const [adminCodeInput, setAdminCodeInput] = useState("");
@@ -127,10 +124,18 @@ export default function AppShell() {
       .then((r) => r.json())
       .then((d) => {
         if (d.authorizedMap) {
-          setAuthorizedMap(d.authorizedMap);
+          setAuthorizedMap({ ...d.authorizedMap, vasf: true });
         }
       })
       .catch(() => { });
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q");
+      if (qParam === "vasf") {
+        setInitialQ("vasf");
+        setMenu("alat-ukur");
+      }
+    }
     loadConfig();
   }, [loadConfig]);
 
@@ -416,6 +421,8 @@ export default function AppShell() {
             config={config}
             isAdmin={isAdmin}
             authorizedMap={authorizedMap}
+            initialQuestionnaire={initialQ}
+            onInitialQuestionnaireHandled={() => setInitialQ(null)}
             onSurveyAuthorized={(qType) =>
               setAuthorizedMap((prev) => ({ ...prev, [qType]: true }))
             }
