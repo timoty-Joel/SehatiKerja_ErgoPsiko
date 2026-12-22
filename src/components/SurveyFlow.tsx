@@ -2141,9 +2141,7 @@ export default function SurveyFlow({
                   ? "Menyimpan ke Spreadsheet..."
                   : selectedQ === "mbti"
                     ? "🚀 Kirim & Lihat Hasil MBTI"
-                    : selectedQ === "vasf"
-                      ? "🚀 Kirim & Lihat Ringkasan VAS-F"
-                      : "🚀 Kirim Jawaban Survei Sekarang"}
+                    : "🚀 Kirim Jawaban Survei Sekarang"}
               </button>
             </div>
           </div>
@@ -2299,54 +2297,44 @@ export default function SurveyFlow({
         </div>
       )}
 
-      {/* 6C. VAS-F RESULT SUMMARY */}
+      {/* 6C. VAS-F THANK YOU PAGE (TANPA MENAMPILKAN HASIL SKOR) */}
       {selectedQ === "vasf" && consentGiven && step === 3 && (
         <div className="space-y-5">
-          <div className="bg-gradient-to-br from-[#0B1F3A] via-[#132E54] to-[#1D4273] text-white rounded-2xl p-8 text-center shadow-lg">
-            <div className="text-xs uppercase tracking-widest text-slate-300 font-bold mb-2">
-              Skrining Kondisi Kelelahan Pengemudi (VAS-F)
-            </div>
-            <h2 className="text-2xl font-extrabold mb-2">Terima Kasih Atas Partisipasi Anda!</h2>
-            <p className="text-slate-200 text-sm max-w-xl mx-auto">
-              Jawaban skrining Anda telah berhasil direkam dan disimpan dengan aman ke dalam sistem.
+          <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-8 text-center shadow-lg">
+            <div className="text-5xl mb-2">🎉</div>
+            <h2 className="text-2xl font-bold mb-2">Terima Kasih Atas Partisipasi Anda!</h2>
+            <p className="text-emerald-50 text-sm max-w-xl mx-auto">
+              Jawaban skrining kondisi kelelahan pengemudi Anda telah berhasil dikirim dan tersimpan
+              dengan aman ke dalam sistem database.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 border-l-4 border-l-[#0B1F3A] rounded-xl p-4">
-              <div className="text-xs font-semibold uppercase text-slate-500">ID Responden</div>
-              <div className="text-xl font-extrabold text-slate-900 mt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-white border border-slate-200 border-l-4 border-l-emerald-500 rounded-xl p-4">
+              <div className="text-xs font-semibold uppercase text-slate-500">🏷️ ID Responden</div>
+              <div className="text-xl font-bold text-slate-900 mt-1">
                 {result?.id_responden || "-"}
               </div>
             </div>
-            <div className="bg-white border border-slate-200 border-l-4 border-l-rose-500 rounded-xl p-4">
-              <div className="text-xs font-semibold uppercase text-slate-500">
-                Fatigue (Unfavorable)
-              </div>
-              <div className="text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">
-                {result?.fatigue_mean ?? 0} mm
-              </div>
-              <div className="text-xs text-slate-500 mt-0.5">
-                Kategori: <b>{result?.fatigue_category || "-"}</b> (13 butir)
-              </div>
-            </div>
-            <div className="bg-white border border-slate-200 border-l-4 border-l-emerald-500 rounded-xl p-4">
-              <div className="text-xs font-semibold uppercase text-slate-500">
-                Energy (Favorable)
-              </div>
-              <div className="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">
-                {result?.energy_mean ?? 0} mm
-              </div>
-              <div className="text-xs text-slate-500 mt-0.5">
-                Kategori: <b>{result?.energy_category || "-"}</b> (5 butir)
-              </div>
-            </div>
             <div className="bg-white border border-slate-200 border-l-4 border-l-amber-500 rounded-xl p-4">
-              <div className="text-xs font-semibold uppercase text-slate-500">Status Penyimpanan</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">📡 Status Penyimpanan</div>
               <div className="text-sm font-bold text-slate-900 mt-1">
-                {result?.gsheet_saved ? "Google Sheets (Data_VASF)" : "Tersimpan Lokal"}
+                {result?.gsheet_saved ? "Google Sheets Aktif" : "Tersimpan Lokal"}
               </div>
             </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 text-sm text-slate-700 space-y-3 leading-relaxed">
+            <h3 className="font-bold text-slate-900">ℹ️ Catatan &amp; Informasi untuk Responden</h3>
+            <p>
+              Terima kasih atas partisipasi Bapak/Ibu dalam kegiatan Skrining Kondisi Kelelahan
+              Pengemudi dalam rangka mendukung keselamatan dan kesehatan kerja (K3).
+            </p>
+            <p>
+              Seluruh informasi dan jawaban yang Anda berikan dijaga kerahasiaannya, tidak
+              memengaruhi penilaian kinerja individu, serta hanya digunakan untuk evaluasi dan
+              peningkatan keselamatan kerja.
+            </p>
           </div>
 
           <button
